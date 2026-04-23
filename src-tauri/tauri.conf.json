@@ -12,12 +12,12 @@
   "tauri": {
     "allowlist": {
       "fs": {
-        "scope": ["$DATA", "$DATA/cultivation", "$DATA/cultivation/**"]
+        "scope": ["$RESOURCE", "$RESOURCE/cultivation", "$RESOURCE/cultivation/**"]
       },
       "protocol": {
         "all": true,
         "asset": true,
-        "assetScope": ["$DATA", "$DATA/cultivation", "$DATA/cultivation/**"]
+        "assetScope": ["$RESOURCE", "$RESOURCE/cultivation", "$RESOURCE/cultivation/**"]
       },
       "all": true
     },
