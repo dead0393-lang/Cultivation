@@ -1,5 +1,5 @@
 import { fs } from '@tauri-apps/api'
-import { dataDir } from '@tauri-apps/api/path'
+import { getCultivationDir } from './cultivationDir'
 
 let configFilePath: string
 let defaultConfig: Configuration
@@ -147,10 +147,10 @@ export async function saveConfig(obj: Configuration) {
 }
 
 export async function saveProfileConfig(obj: Configuration) {
-  const local = await dataDir()
+  const local = await getCultivationDir()
   const raw = JSON.stringify(obj)
   const prevPath = configFilePath
-  configFilePath = local + 'cultivation/configuration.json'
+  configFilePath = local + '/configuration.json'
   await writeConfigFile(raw)
 
   configFilePath = prevPath
@@ -158,9 +158,17 @@ export async function saveProfileConfig(obj: Configuration) {
 
 export async function saveNewProfileConfig(obj: Configuration, prof: string) {
   obj['profile'] = prof
-  const local = await dataDir()
+  const local = await getCultivationDir()
   const raw = JSON.stringify(obj)
-  configFilePath = local + 'cultivation/profiles/' + obj['profile'] + '.json'
+  const profilesDir = local + '/profiles'
+
+  // Ensure the profiles directory exists before writing into it
+  const parentDirs = await fs.readDir(local)
+  if (!parentDirs.find((fileOrDir) => fileOrDir?.name === 'profiles')) {
+    await fs.createDir(profilesDir).catch((e) => console.log(e))
+  }
+
+  configFilePath = profilesDir + '/' + obj['profile'] + '.json'
 
   const file: fs.FsTextFileOption = {
     path: configFilePath,
@@ -171,13 +179,17 @@ export async function saveNewProfileConfig(obj: Configuration, prof: string) {
 }
 
 async function readConfigFile() {
-  const local = await dataDir()
+  const local = await getCultivationDir()
 
   if (!configFilePath) {
-    configFilePath = local + 'cultivation/configuration.json'
+    configFilePath = local + '/configuration.json'
   }
 
-  const dataFiles = await fs.readDir(local + 'cultivation')
+  // Ensure the cultivation directory itself exists (the backend also does this
+  // on startup, but this keeps the frontend defensive).
+  await fs.createDir(local, { recursive: true }).catch((e) => console.log(e))
+
+  const dataFiles = await fs.readDir(local)
 
   // Ensure config exists
   if (!dataFiles.find((fileOrDir) => fileOrDir?.name === 'configuration.json')) {
@@ -201,22 +213,14 @@ async function readConfigFile() {
   } else {
     pf = 'configuration.json'
   }
-  configFilePath = local + 'cultivation/' + pf
+  configFilePath = local + '/' + pf
 
-  // Ensure Cultivation dir exists
-  const dirs = await fs.readDir(local)
-
-  if (!dirs.find((fileOrDir) => fileOrDir?.name === 'cultivation')) {
-    // Create dir
-    await fs.createDir(local + 'cultivation').catch((e) => console.log(e))
-  }
-
-  const innerDirs = await fs.readDir(local + '/cultivation')
+  const innerDirs = await fs.readDir(local)
 
   // Create grasscutter dir for potential installation
   if (!innerDirs.find((fileOrDir) => fileOrDir?.name === 'grasscutter')) {
     // Create dir
-    await fs.createDir(local + 'cultivation/grasscutter').catch((e) => console.log(e))
+    await fs.createDir(local + '/grasscutter').catch((e) => console.log(e))
   }
 
   // Finally, read the file
@@ -224,8 +228,8 @@ async function readConfigFile() {
 }
 
 async function readDefaultConfigFile() {
-  const local = await dataDir()
-  configFilePath = local + 'cultivation/configuration.json'
+  const local = await getCultivationDir()
+  configFilePath = local + '/configuration.json'
   return await fs.readTextFile(configFilePath)
 }
 

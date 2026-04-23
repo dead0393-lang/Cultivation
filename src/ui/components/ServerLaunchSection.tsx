@@ -11,7 +11,7 @@ import Server from '../../resources/icons/server.svg'
 import Plus from '../../resources/icons/plus.svg'
 
 import './ServerLaunchSection.css'
-import { dataDir } from '@tauri-apps/api/path'
+import { getCultivationDir } from '../../utils/cultivationDir'
 import { GrasscutterElevation } from './menu/Options'
 import { getGameExecutable, getGameVersion, getGrasscutterJar } from '../../utils/game'
 import { patchGame, unpatchGame } from '../../utils/rsa'
@@ -252,7 +252,7 @@ export default class ServerLaunchSection extends React.Component<IProps, IState>
           addr: (this.state.httpsEnabled ? 'https' : 'http') + '://' + this.state.ip + ':' + this.state.port,
         })
         // Connect to proxy
-        await invoke('connect', { port: 8365, certificatePath: (await dataDir()) + '\\cultivation\\ca' })
+        await invoke('connect', { port: 8365, certificatePath: (await getCultivationDir()) + '/ca' })
       }
 
       // Open server as well if the options are set
@@ -408,7 +408,7 @@ export default class ServerLaunchSection extends React.Component<IProps, IState>
 
   async getProfileList() {
     const profiles: string[] = await invoke('get_profile_list', {
-      dataDir: `${await dataDir()}/cultivation`,
+      dataDir: await getCultivationDir(),
     })
     const list = ['default']
 

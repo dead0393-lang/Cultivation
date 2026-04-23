@@ -19,7 +19,9 @@ use std::net::SocketAddr;
 use std::path::Path;
 
 use rustls_pemfile as pemfile;
-use tauri::{api::path::data_dir, http::Uri};
+use tauri::http::Uri;
+
+use crate::config::cultivation_dir;
 
 #[cfg(windows)]
 use registry::{Data, Hive, Security};
@@ -132,7 +134,7 @@ pub async fn create_proxy(proxy_port: u16, certificate_path: String) {
     Ok(b) => b,
     Err(e) => {
       println!("Encountered {}. Regenerating CA cert and retrying...", e);
-      generate_ca_files(&data_dir().unwrap().join("cultivation"));
+      generate_ca_files(&cultivation_dir());
 
       fs::read(&pk_path).expect("Could not read private key")
     }
@@ -143,7 +145,7 @@ pub async fn create_proxy(proxy_port: u16, certificate_path: String) {
     Ok(b) => b,
     Err(e) => {
       println!("Encountered {}. Regenerating CA cert and retrying...", e);
-      generate_ca_files(&data_dir().unwrap().join("cultivation"));
+      generate_ca_files(&cultivation_dir());
 
       fs::read(&ca_path).expect("Could not read certificate")
     }
