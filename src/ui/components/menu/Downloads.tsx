@@ -4,7 +4,7 @@ import Tr from '../../../utils/language'
 import DownloadHandler from '../../../utils/download'
 import { unzip } from '../../../utils/zipUtils'
 import BigButton from '../common/BigButton'
-import { dataDir } from '@tauri-apps/api/path'
+import { getCultivationDir } from '../../../utils/cultivationDir'
 
 import './Downloads.css'
 import Divider from './Divider'
@@ -128,8 +128,7 @@ export default class Downloads extends React.Component<IProps, IState> {
 
     // Set to default if not set
     if (!path || path === '') {
-      const appdata = await dataDir()
-      folderPath = appdata + 'cultivation\\grasscutter'
+      folderPath = (await getCultivationDir()) + '/grasscutter'
 
       // Early return since its formatted properly
       return folderPath
@@ -145,9 +144,7 @@ export default class Downloads extends React.Component<IProps, IState> {
   }
 
   async getCultivationFolder() {
-    const folderPath = (await dataDir()) + 'cultivation'
-
-    return folderPath
+    return await getCultivationDir()
   }
 
   async downloadGrasscutterFullBuild() {

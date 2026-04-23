@@ -2,6 +2,24 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::string::String;
 
+/// Returns the directory where Cultivation's configuration and data are stored.
+///
+/// The data is kept next to the running executable so that moving/copying the
+/// program directory also moves its configuration. If the executable path
+/// cannot be determined for some reason we fall back to the current working
+/// directory.
+pub fn cultivation_dir() -> PathBuf {
+  let mut path = match std::env::current_exe() {
+    Ok(mut p) => {
+      p.pop();
+      p
+    }
+    Err(_) => PathBuf::from("."),
+  };
+  path.push("cultivation");
+  path
+}
+
 // Config may not exist, or may be old, so it's okay if these are optional
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub struct Configuration {
@@ -35,8 +53,7 @@ pub struct Configuration {
 }
 
 pub fn config_path(profile: String) -> PathBuf {
-  let mut path = tauri::api::path::data_dir().unwrap();
-  path.push("cultivation");
+  let mut path = cultivation_dir();
   if profile.as_str() == "default" {
     path.push("configuration.json");
   } else {

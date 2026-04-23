@@ -11,7 +11,6 @@ use proxy::set_proxy_addr;
 use std::fs;
 use std::io::Write;
 use std::{collections::HashMap, sync::Mutex};
-use tauri::api::path::data_dir;
 use tauri::async_runtime::block_on;
 
 use std::thread;
@@ -150,8 +149,7 @@ async fn parse_args(inp: &Vec<String>) -> Result<Args, ArgsError> {
 
   if args.value_of("proxy")? {
     println!("Starting proxy server...");
-    let mut pathbuf = tauri::api::path::data_dir().unwrap();
-    pathbuf.push("cultivation");
+    let mut pathbuf = config::cultivation_dir();
     pathbuf.push("ca");
 
     if args.value_of("other-redirects")? {
@@ -177,9 +175,11 @@ fn main() -> Result<(), ArgsError> {
     reopen_as_admin();
   }
 
-  // Setup datadir/cultivation just in case something went funky and it wasn't made
-  if !dir_exists(data_dir().unwrap().join("cultivation").to_str().unwrap()) {
-    fs::create_dir_all(data_dir().unwrap().join("cultivation")).unwrap();
+  // Ensure the cultivation data directory (next to the executable) exists just
+  // in case something went funky and it wasn't made.
+  let cultivation_dir = config::cultivation_dir();
+  if !dir_exists(cultivation_dir.to_str().unwrap()) {
+    fs::create_dir_all(&cultivation_dir).unwrap();
   }
 
   // Always set CWD to the location of the executable.
@@ -252,7 +252,8 @@ fn main() -> Result<(), ArgsError> {
         web::web_get,
         gamebanana::get_download_links,
         gamebanana::list_submissions,
-        gamebanana::list_mods
+        gamebanana::list_mods,
+        get_cultivation_dir
       ])
       .on_window_event(|event| {
         if let tauri::WindowEvent::CloseRequested { .. } = event.event() {
@@ -553,4 +554,16 @@ async fn get_profile_list(data_dir: String) -> Vec<String> {
   }
 
   p_list
+}
+
+/// Returns the absolute path to the Cultivation data directory, which lives
+/// next to the executable. The returned string always uses forward slashes and
+/// has no trailing slash, so callers can safely append paths like
+/// `"/configuration.json"` or `"/themes"`.
+#[tauri::command]
+fn get_cultivation_dir() -> String {
+  config::cultivation_dir()
+    .to_str()
+    .unwrap_or("")
+    .replace('\\', "/")
 }
