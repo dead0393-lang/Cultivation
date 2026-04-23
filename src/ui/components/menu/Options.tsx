@@ -1,6 +1,6 @@
 import React from 'react'
 import { invoke } from '@tauri-apps/api'
-import { dataDir } from '@tauri-apps/api/path'
+import { getAppDir } from '../../../utils/appdir'
 import DirInput from '../common/DirInput'
 import Menu from './Menu'
 import Tr, { getLanguages } from '../../../utils/language'
@@ -292,7 +292,7 @@ export default class Options extends React.Component<IProps, IState> {
 
     if (!isUrl) {
       const filename = value.replace(/\\/g, '/').split('/').pop()
-      const localBgPath = ((await dataDir()) as string).replace(/\\/g, '/')
+      const localBgPath = ((await getAppDir()) as string).replace(/\\/g, '/')
 
       await setConfigOption('custom_background', `${localBgPath}/cultivation/bg/${filename}`)
 
@@ -405,7 +405,7 @@ export default class Options extends React.Component<IProps, IState> {
 
   async installCert() {
     await invoke('generate_ca_files', {
-      path: (await dataDir()) + 'cultivation',
+      path: (await getAppDir()) + 'cultivation',
     })
   }
 
@@ -444,8 +444,8 @@ export default class Options extends React.Component<IProps, IState> {
 
     // Set to default if not set
     if (!path || path === '') {
-      const appdata = await dataDir()
-      folderPath = appdata + 'cultivation\\grasscutter'
+      const appdir = await getAppDir()
+      folderPath = appdir + 'cultivation\\grasscutter'
     }
 
     if (path.includes('/')) {

@@ -1,5 +1,5 @@
 import { fs } from '@tauri-apps/api'
-import { dataDir } from '@tauri-apps/api/path'
+import { getAppDir } from './appdir'
 
 let configFilePath: string
 let defaultConfig: Configuration
@@ -147,7 +147,7 @@ export async function saveConfig(obj: Configuration) {
 }
 
 export async function saveProfileConfig(obj: Configuration) {
-  const local = await dataDir()
+  const local = await getAppDir()
   const raw = JSON.stringify(obj)
   const prevPath = configFilePath
   configFilePath = local + 'cultivation/configuration.json'
@@ -158,7 +158,7 @@ export async function saveProfileConfig(obj: Configuration) {
 
 export async function saveNewProfileConfig(obj: Configuration, prof: string) {
   obj['profile'] = prof
-  const local = await dataDir()
+  const local = await getAppDir()
   const raw = JSON.stringify(obj)
   configFilePath = local + 'cultivation/profiles/' + obj['profile'] + '.json'
 
@@ -171,7 +171,7 @@ export async function saveNewProfileConfig(obj: Configuration, prof: string) {
 }
 
 async function readConfigFile() {
-  const local = await dataDir()
+  const local = await getAppDir()
 
   if (!configFilePath) {
     configFilePath = local + 'cultivation/configuration.json'
@@ -224,7 +224,7 @@ async function readConfigFile() {
 }
 
 async function readDefaultConfigFile() {
-  const local = await dataDir()
+  const local = await getAppDir()
   configFilePath = local + 'cultivation/configuration.json'
   return await fs.readTextFile(configFilePath)
 }

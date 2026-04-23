@@ -2,6 +2,14 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::string::String;
 
+/// Returns the "cultivation" data directory next to the executable.
+pub fn get_cultivation_dir() -> PathBuf {
+  let mut exe_path = std::env::current_exe().unwrap();
+  exe_path.pop();
+  exe_path.push("cultivation");
+  exe_path
+}
+
 // Config may not exist, or may be old, so it's okay if these are optional
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub struct Configuration {
@@ -35,8 +43,7 @@ pub struct Configuration {
 }
 
 pub fn config_path(profile: String) -> PathBuf {
-  let mut path = tauri::api::path::data_dir().unwrap();
-  path.push("cultivation");
+  let mut path = get_cultivation_dir();
   if profile.as_str() == "default" {
     path.push("configuration.json");
   } else {

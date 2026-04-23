@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api'
-import { dataDir } from '@tauri-apps/api/path'
+import { getAppDir } from './appdir'
 import { convertFileSrc } from '@tauri-apps/api/tauri'
 import { getConfig, setConfigOption } from './configuration'
 
@@ -40,7 +40,7 @@ const defaultTheme = {
 export async function getThemeList() {
   // Do some invoke to backend to get the theme list
   const themes = (await invoke('get_theme_list', {
-    dataDir: `${await dataDir()}/cultivation`,
+    dataDir: `${await getAppDir()}cultivation`,
   })) as BackendThemeList[]
   const list: ThemeList[] = [
     // ALWAYS include default theme
@@ -123,7 +123,7 @@ export async function loadTheme(theme: ThemeList, document: Document) {
 
   // Set custom background
   if (theme.customBackgroundPath) {
-    const bgPath = (await dataDir()).replace(/\\/g, '/') + 'cultivation/bg/'
+    const bgPath = (await getAppDir()).replace(/\\/g, '/') + 'cultivation/bg/'
     const imageName = theme.customBackgroundPath.split('/').pop()
 
     // Save the background to our data dir
