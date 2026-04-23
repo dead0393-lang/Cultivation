@@ -19,7 +19,7 @@ import { getConfig, getConfigOption, setConfigOption } from '../utils/configurat
 import { invoke } from '@tauri-apps/api'
 import { getVersion } from '@tauri-apps/api/app'
 import { listen } from '@tauri-apps/api/event'
-import { dataDir } from '@tauri-apps/api/path'
+import { getAppDir } from '../utils/appdir'
 import { appWindow } from '@tauri-apps/api/window'
 import { unpatchGame } from '../utils/rsa'
 import DownloadHandler from '../utils/download'
@@ -163,7 +163,7 @@ export class Main extends React.Component<IProps, IState> {
     if (!cert_generated) {
       // Generate the certificate
       await invoke('generate_ca_files', {
-        path: (await dataDir()) + 'cultivation',
+        path: (await getAppDir()) + 'cultivation',
       })
 
       await setConfigOption('cert_generated', true)

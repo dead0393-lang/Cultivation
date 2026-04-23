@@ -11,7 +11,6 @@ use proxy::set_proxy_addr;
 use std::fs;
 use std::io::Write;
 use std::{collections::HashMap, sync::Mutex};
-use tauri::api::path::data_dir;
 use tauri::async_runtime::block_on;
 
 use std::thread;
@@ -150,8 +149,7 @@ async fn parse_args(inp: &Vec<String>) -> Result<Args, ArgsError> {
 
   if args.value_of("proxy")? {
     println!("Starting proxy server...");
-    let mut pathbuf = tauri::api::path::data_dir().unwrap();
-    pathbuf.push("cultivation");
+    let mut pathbuf = config::get_cultivation_dir();
     pathbuf.push("ca");
 
     if args.value_of("other-redirects")? {
@@ -177,9 +175,10 @@ fn main() -> Result<(), ArgsError> {
     reopen_as_admin();
   }
 
-  // Setup datadir/cultivation just in case something went funky and it wasn't made
-  if !dir_exists(data_dir().unwrap().join("cultivation").to_str().unwrap()) {
-    fs::create_dir_all(data_dir().unwrap().join("cultivation")).unwrap();
+  // Setup cultivation dir next to the executable just in case it wasn't made
+  let cultivation_dir = config::get_cultivation_dir();
+  if !dir_exists(cultivation_dir.to_str().unwrap()) {
+    fs::create_dir_all(&cultivation_dir).unwrap();
   }
 
   // Always set CWD to the location of the executable.
